@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Ayra Manufacturing API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: quotes
+    description: Quote request operations
+  - name: stats
+    description: Stats operations
 paths:
   /healthz:
     get:
@@ -24,6 +27,75 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /quotes:
+    get:
+      operationId: listQuotes
+      tags: [quotes]
+      summary: List all quote requests
+      responses:
+        "200":
+          description: List of quotes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quote"
+    post:
+      operationId: submitQuote
+      tags: [quotes]
+      summary: Submit a quote request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteInput"
+      responses:
+        "201":
+          description: Quote submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+        "400":
+          description: Validation error
+
+  /quotes/{id}:
+    get:
+      operationId: getQuote
+      tags: [quotes]
+      summary: Get a single quote request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quote found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+        "404":
+          description: Not found
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get site stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +106,63 @@ components:
       required:
         - status
 
+    Quote:
+      type: object
+      required: [id, name, email, service, message, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        company:
+          type: ["string", "null"]
+        email:
+          type: string
+        country:
+          type: ["string", "null"]
+        service:
+          type: string
+        quantity:
+          type: ["string", "null"]
+        message:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+
+    QuoteInput:
+      type: object
+      required: [name, email, service, message]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        company:
+          type: string
+        email:
+          type: string
+          minLength: 1
+        country:
+          type: string
+        service:
+          type: string
+          minLength: 1
+        quantity:
+          type: string
+        message:
+          type: string
+          minLength: 1
+
+    Stats:
+      type: object
+      required: [totalQuotes, countriesServed, projectsDelivered, qualityRate]
+      properties:
+        totalQuotes:
+          type: integer
+        countriesServed:
+          type: integer
+        projectsDelivered:
+          type: integer
+        qualityRate:
+          type: number
