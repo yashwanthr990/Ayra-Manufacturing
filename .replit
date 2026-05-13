@@ -34,3 +34,9 @@ externalPort = 3002
 [[ports]]
 localPort = 25590
 externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+GMAIL_USER = "yashwanthr1508@gmail.com"
+NOTIFY_EMAIL = "raghuraj2515@gmail.com"

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db, quotesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { SubmitQuoteBody } from "@workspace/api-zod";
+import { sendQuoteNotification } from "../mailer.js";
 
 const router = Router();
 
@@ -27,7 +28,12 @@ router.post("/", async (req, res) => {
 
   try {
     const [quote] = await db.insert(quotesTable).values(parsed.data).returning();
-    res.status(201).json({ ...quote, createdAt: quote.createdAt.toISOString() });
+    const quoteResponse = { ...quote, createdAt: quote.createdAt.toISOString() };
+    res.status(201).json(quoteResponse);
+
+    sendQuoteNotification(quoteResponse).catch((err) => {
+      req.log.error({ err }, "Failed to send quote notification email");
+    });
   } catch (err) {
     req.log.error({ err }, "Failed to submit quote");
     res.status(500).json({ error: "Internal server error" });
